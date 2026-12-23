@@ -1,3 +1,5 @@
+import os
+
 from telegram import (
     Update, InlineKeyboardButton, InlineKeyboardMarkup,
     ReplyKeyboardMarkup, KeyboardButton, InputFile
@@ -137,7 +139,14 @@ async def button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data == 'back':
         await show_main_menu(update, context)
 
-app = ApplicationBuilder().token("7757577204:AAGSPuoFWXClVJWWeeaT_E6sMnDpB8OwygY").build()
+def build_application():
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("Set TELEGRAM_BOT_TOKEN in the hosting service's secret settings.")
+    return ApplicationBuilder().token(token).build()
+
+
+app = build_application()
 app.add_handler(CommandHandler("start", start))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, get_name))
 app.add_handler(MessageHandler(filters.CONTACT, get_phone))
